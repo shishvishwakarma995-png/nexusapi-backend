@@ -15,6 +15,7 @@ const keyRoutes = require('./routes/keys');
 const gatewayRoutes = require('./routes/gateway');
 const analyticsRoutes = require('./routes/analytics');
 const paymentRoutes = require('./routes/payment');
+const stripeWebhookRoutes = require('./routes/stripeWebhook');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -27,6 +28,9 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
 }));
+
+// Stripe Webhook MUST be registered BEFORE express.json() parses the body
+app.use('/api/webhook', express.raw({ type: 'application/json' }), stripeWebhookRoutes);
 
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true }));
